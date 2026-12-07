@@ -1,10 +1,15 @@
 openapi: 3.0.3
 info:
   title: API Salón de Estudio Colaborativo
-  version: 0.3.0
+  version: 0.4.0
   description: |
     API REST del Mini-proyecto 2 (Proyecto Integrador I, Universidad del Valle).
     El frontend nunca consulta Firestore directamente: todos los datos pasan por esta API.
+
+    El micrófono, la cámara y la pantalla compartida no tienen ruta en esta API.
+    Ese estado lo sincroniza el servidor de tiempo real con `rtc:medios`, y quien entra
+    tarde lo recibe en la respuesta de `sala:entrar`. El video de la pantalla va de
+    navegador a navegador, por la misma conexión, sin pasar por aquí.
 
     Todos los errores tienen la misma forma: `{ "error": { "codigo", "mensaje", "campos" } }`.
     `codigo` es estable y sirve para que el frontend decida qué hacer.
