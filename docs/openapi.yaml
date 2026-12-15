@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API Salón de Estudio Colaborativo
-  version: 0.4.0
+  version: 0.5.0
   description: |
     API REST del Mini-proyecto 2 (Proyecto Integrador I, Universidad del Valle).
     El frontend nunca consulta Firestore directamente: todos los datos pasan por esta API.
@@ -15,6 +15,11 @@ info:
     `codigo` es estable y sirve para que el frontend decida qué hacer.
     `mensaje` está escrito para el estudiante, sin términos técnicos.
     `campos` aparece solo cuando el error es de un campo del formulario.
+
+    Límite de peticiones (S6-C07): 120 por minuto por IP en todo `/api/v1`, y 10 cada
+    15 minutos por IP para crear cuentas con correo. Al pasarlo responde 429
+    `DEMASIADAS_PETICIONES` con el encabezado `Retry-After` en segundos.
+    Un cuerpo que no es JSON responde 400 `DATOS_INVALIDOS`; uno de más de 20 KB, 413.
 servers:
   - url: /
     description: Este mismo servidor (sirve para probar desde Swagger en Render)
@@ -64,6 +69,8 @@ paths:
       security: []
       description: Lee el documento `base_tecnica/estado` de Firestore.
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Dato leído correctamente
           content:
@@ -110,6 +117,8 @@ paths:
             schema:
               $ref: '#/components/schemas/RegistroCorreo'
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '201':
           description: Cuenta y perfil creados
           content:
@@ -156,6 +165,8 @@ paths:
                   type: string
                   example: ana_ruiz
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '201':
           description: Perfil completo
           content:
@@ -190,6 +201,8 @@ paths:
         Sirve después del ingreso. Si `perfilCompleto` es falso, la persona entró con Google
         y todavía debe elegir nombre de usuario. Esta ruta no exige el perfil completo.
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Sesión vigente
           content:
@@ -210,6 +223,8 @@ paths:
         Invalida los tokens de refresco. El navegador también debe descartar el ID token.
         Una petición posterior con el token revocado responde 401.
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '204':
           description: Sesión revocada
         '401':
@@ -226,6 +241,8 @@ paths:
         - firebaseAuth: []
       description: Sin token responde 401. Con Google y sin nombre de usuario responde 403.
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Perfil completo
           content:
@@ -259,6 +276,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CambioPerfil'
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Perfil actualizado
           content:
@@ -344,6 +363,8 @@ paths:
         Esta ruta no exige perfil completo, para que un reintento funcione aunque el perfil ya no exista.
         Después del 204 el navegador cierra la sesión de Firebase.
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '204':
           description: Cuenta eliminada
         '401':
@@ -369,6 +390,8 @@ paths:
             schema:
               $ref: '#/components/schemas/SalaNueva'
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '201':
           description: Sala creada
           content:
@@ -403,6 +426,8 @@ paths:
         Filtra en el servidor por el anfitrión del token y ordena de la más reciente a la más antigua.
         Si la persona no tiene salas, `salas` llega vacía y el panel muestra su mensaje.
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Salas de la persona (puede ser una lista vacía)
           content:
@@ -435,6 +460,8 @@ paths:
             type: string
             example: 7Qk2mXrB9tLwN4pZs1Ha
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Sala encontrada
           content:
@@ -477,6 +504,8 @@ paths:
             schema:
               $ref: '#/components/schemas/SalaNueva'
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Sala con el nombre nuevo
           content:
@@ -533,6 +562,8 @@ paths:
           schema:
             type: string
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '204':
           description: La sala fue eliminada. No hay cuerpo.
         '401':
@@ -592,6 +623,8 @@ paths:
           schema:
             type: string
       responses:
+        '429':
+          $ref: '#/components/responses/DemasiadasPeticiones'
         '200':
           description: Página del historial. Puede venir vacía.
           content:
@@ -623,6 +656,21 @@ paths:
 
 components:
   responses:
+    DemasiadasPeticiones:
+      description: Se pasó el límite de peticiones. `Retry-After` dice cuántos segundos esperar.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Segundos que faltan para volver a intentar.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: DEMASIADAS_PETICIONES
+              mensaje: Hiciste muchas peticiones seguidas. Espera un momento y vuelve a intentar.
     NoAutorizado:
       description: No hay token, o el token no es válido o fue revocado.
       content:
