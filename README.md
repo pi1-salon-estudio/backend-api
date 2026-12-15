@@ -42,6 +42,8 @@ Node.js 24, TypeScript, Express 5, Firebase Admin SDK (Firestore), Swagger UI y 
 
 El ingreso con correo y contraseña lo hace Firebase Authentication en el navegador. Esta API no recibe la contraseña en el ingreso: comprueba el ID token. La contraseña del registro se entrega a Firebase y no se guarda en Firestore.
 
+El nombre de usuario tiene de 3 a 30 caracteres: empieza con una letra y sigue con letras (con tilde y ñ), números, guion bajo o un espacio entre palabras, como «Ana Ruiz». Los espacios de los extremos se quitan y varios seguidos quedan en uno. Es único sin importar mayúsculas: «Ana Ruiz» y «ana ruiz» son el mismo, pero «AnaRuiz» es otro.
+
 Las rutas privadas llevan `Authorization: Bearer <ID token>`. Sin token, o con un token revocado, responden 401. Si la persona entró con Google y todavía no elige nombre de usuario, las rutas de perfil y de salas responden 403. La lista de salas usa el índice compuesto de `firestore.indexes.json`.
 
 `firestore.rules` niega todo acceso directo del navegador a Firestore. El Admin SDK no usa esas reglas. Hay que publicarlas en la consola de Firebase para que un cliente no pueda leer ni escribir las colecciones `usuarios` y `nombres_usuario`.
