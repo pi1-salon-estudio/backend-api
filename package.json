@@ -11,7 +11,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/salas/validar.test.ts src/middlewares/limitar-peticiones.test.ts src/middlewares/error-handler.test.ts"
+    "test": "tsx --test src/salas/validar.test.ts src/usuarios/validar.test.ts src/middlewares/limitar-peticiones.test.ts src/middlewares/error-handler.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.6",

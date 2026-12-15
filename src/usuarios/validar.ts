@@ -1,6 +1,25 @@
 import { AppError } from '../errors/app-error.js'
 
-const NOMBRE_USUARIO = /^[A-Za-z][A-Za-z0-9_]{2,19}$/
+// Palabras de letras (con tilde y ñ), números o guion bajo, separadas por un espacio.
+// Empieza con letra. «JHOnnier Becerra» vale; «  Ana   Ruiz » se guarda como «Ana Ruiz».
+const NOMBRE_USUARIO = /^\p{L}[\p{L}\p{N}_]*(?: [\p{L}\p{N}_]+)*$/u
+const LARGO_USUARIO_MINIMO = 3
+const LARGO_USUARIO_MAXIMO = 30
+export const AYUDA_NOMBRE_USUARIO =
+  'Usa de 3 a 30 caracteres: empieza con una letra y sigue con letras, números, guion bajo o espacios entre palabras.'
+
+// Quita los espacios de los extremos y deja uno solo entre palabras.
+export function normalizarNombreUsuario(valor: string): string {
+  return valor.trim().replace(/\s+/gu, ' ')
+}
+
+export function esNombreUsuarioValido(nombreUsuario: string): boolean {
+  return (
+    nombreUsuario.length >= LARGO_USUARIO_MINIMO &&
+    nombreUsuario.length <= LARGO_USUARIO_MAXIMO &&
+    NOMBRE_USUARIO.test(nombreUsuario)
+  )
+}
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const LARGA_MINIMA = 8
 
@@ -44,7 +63,7 @@ export function leerRegistro(entrada: unknown): RegistroCorreo {
   const campos: Record<string, string> = {}
   const nombres = texto(entrada.nombres)
   const apellidos = texto(entrada.apellidos)
-  const nombreUsuario = texto(entrada.nombreUsuario)
+  const nombreUsuario = normalizarNombreUsuario(texto(entrada.nombreUsuario))
   const avatar = texto(entrada.avatar)
   const correo = texto(entrada.correo).toLowerCase()
   const contrasena = typeof entrada.contrasena === 'string' ? entrada.contrasena : ''
@@ -52,9 +71,9 @@ export function leerRegistro(entrada: unknown): RegistroCorreo {
   revisarNombre(nombres, 'tus nombres', campos, 'nombres')
   revisarNombre(apellidos, 'tus apellidos', campos, 'apellidos')
   if (!nombreUsuario) campos.nombreUsuario = 'Elige un nombre de usuario.'
-  else if (!NOMBRE_USUARIO.test(nombreUsuario)) {
+  else if (!esNombreUsuarioValido(nombreUsuario)) {
     campos.nombreUsuario =
-      'Usa de 3 a 20 caracteres: empieza con una letra y sigue con letras, números o guion bajo.'
+      AYUDA_NOMBRE_USUARIO
   }
   if (!avatar) campos.avatar = 'Elige un avatar.'
   else if (avatar.length > 2000) campos.avatar = 'El avatar es demasiado largo.'
@@ -73,11 +92,11 @@ export function leerRegistro(entrada: unknown): RegistroCorreo {
 
 export function leerNombreUsuario(entrada: unknown): string {
   if (!esObjeto(entrada)) throw datosInvalidos({ nombreUsuario: 'Elige un nombre de usuario.' })
-  const nombreUsuario = texto(entrada.nombreUsuario)
-  if (!NOMBRE_USUARIO.test(nombreUsuario)) {
+  const nombreUsuario = normalizarNombreUsuario(texto(entrada.nombreUsuario))
+  if (!esNombreUsuarioValido(nombreUsuario)) {
     throw datosInvalidos({
       nombreUsuario:
-        'Usa de 3 a 20 caracteres: empieza con una letra y sigue con letras, números o guion bajo.',
+        AYUDA_NOMBRE_USUARIO,
     })
   }
   return nombreUsuario
@@ -93,16 +112,16 @@ export function leerCambioPerfil(entrada: unknown): CambioPerfil {
   const nombres = texto(entrada.nombres)
   const apellidos = texto(entrada.apellidos)
   const avatar = texto(entrada.avatar)
-  const nombreUsuario = texto(entrada.nombreUsuario)
+  const nombreUsuario = normalizarNombreUsuario(texto(entrada.nombreUsuario))
   const correo = texto(entrada.correo).toLowerCase()
 
   revisarNombre(nombres, 'tus nombres', campos, 'nombres')
   revisarNombre(apellidos, 'tus apellidos', campos, 'apellidos')
   if (!avatar) campos.avatar = 'Elige un avatar.'
   else if (avatar.length > 2000) campos.avatar = 'El avatar es demasiado largo.'
-  if (!NOMBRE_USUARIO.test(nombreUsuario)) {
+  if (!esNombreUsuarioValido(nombreUsuario)) {
     campos.nombreUsuario =
-      'Usa de 3 a 20 caracteres: empieza con una letra y sigue con letras, números o guion bajo.'
+      AYUDA_NOMBRE_USUARIO
   }
   if (!correo || !CORREO.test(correo) || correo.length > 320) {
     campos.correo = 'Escribe un correo válido.'

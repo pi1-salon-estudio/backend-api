@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API Salón de Estudio Colaborativo
-  version: 0.5.0
+  version: 0.6.0
   description: |
     API REST del Mini-proyecto 2 (Proyecto Integrador I, Universidad del Valle).
     El frontend nunca consulta Firestore directamente: todos los datos pasan por esta API.
@@ -295,7 +295,7 @@ paths:
                   codigo: DATOS_INVALIDOS
                   mensaje: Revisa los campos marcados.
                   campos:
-                    nombreUsuario: 'Usa de 3 a 20 caracteres: empieza con una letra y sigue con letras, números o guion bajo.'
+                    nombreUsuario: 'Usa de 3 a 30 caracteres: empieza con una letra y sigue con letras, números, guion bajo o espacios entre palabras.'
                     correo: Escribe un correo válido.
         '401':
           $ref: '#/components/responses/NoAutorizado'
@@ -763,7 +763,7 @@ components:
           maxLength: 80
         nombreUsuario:
           type: string
-          description: De 3 a 20 caracteres. Empieza con letra y sigue con letras, números o guion bajo.
+          description: De 3 a 30 caracteres. Empieza con letra y sigue con letras (con tilde y ñ), números, guion bajo o un espacio entre palabras. Los espacios de los extremos se quitan y varios seguidos quedan en uno. Es único sin importar mayúsculas.
           example: ana_ruiz
         avatar:
           type: string
@@ -795,7 +795,7 @@ components:
           example: pino
         nombreUsuario:
           type: string
-          description: De 3 a 20 caracteres. Empieza con letra y sigue con letras, números o guion bajo.
+          description: De 3 a 30 caracteres. Empieza con letra y sigue con letras (con tilde y ñ), números, guion bajo o un espacio entre palabras. Los espacios de los extremos se quitan y varios seguidos quedan en uno. Es único sin importar mayúsculas.
           example: ana_r
         correo:
           type: string
