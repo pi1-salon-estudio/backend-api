@@ -13,6 +13,15 @@ interface Cuenta {
   usadas: number
 }
 
+// Render recibe el tráfico a través de Cloudflare. req.ip con «trust proxy» queda en la IP
+// del borde de Cloudflare, que cambia entre conexiones, y el límite no se alcanzaba nunca
+// (probado en producción el 15 de diciembre de 2026). Cloudflare escribe la IP de la persona
+// en CF-Connecting-IP y reemplaza la que mande el cliente. En local no existe y se usa req.ip.
+export function ipDe(req: Request): string {
+  const cloudflare = req.header('cf-connecting-ip')?.trim()
+  return cloudflare || req.ip || 'desconocida'
+}
+
 // Límite por IP en una ventana fija. Vive en memoria: alcanza para un solo contenedor
 // en Render. Si un día hay varias instancias, cada una cuenta por su lado.
 export function limitarPeticiones(opciones: OpcionesLimite) {
@@ -30,7 +39,7 @@ export function limitarPeticiones(opciones: OpcionesLimite) {
       ultimaLimpieza = momento
     }
 
-    const clave = req.ip ?? 'desconocida'
+    const clave = ipDe(req)
     let cuenta = cuentas.get(clave)
     if (!cuenta || momento - cuenta.inicio >= opciones.ventanaMs) {
       cuenta = { inicio: momento, usadas: 0 }
